@@ -1,0 +1,578 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tutor Cue Boxes</title>
+<meta name="claude:search" content="A process-tracing game for a research study on how expert tutors diagnose stuck A-level physics students online. The tutor opens hidden information boxes in any order, can note a current hunch, then records a diagnosis, confidence, guidance strategy and intention, and rates how helpful each opened box was. Also called an information board or Mouselab-style task; ends with a results page and a copyable JSON or CSV log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#EEF2F0; --panel:#FFFFFF; --ink:#18221F; --muted:#56635E; --line:#CBD5D0;
+  --accent:#2B5F9E; --accent-ink:#FFFFFF; --accent-soft:#DCE6F3;
+  --closed:#DDE4E0; --closed-ink:#33403B; --warn:#E3A21A;
+  --good:#1F7A4D; --good-soft:#DDF0E4; --bad:#B23A3A; --bad-soft:#F6E0DE;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ground:#121816; --panel:#1B2320; --ink:#E6ECE9; --muted:#9AA8A2; --line:#2F3A36;
+    --accent:#7FA8E0; --accent-ink:#0E1512; --accent-soft:#223249;
+    --closed:#26302C; --closed-ink:#C9D3CE; --warn:#E8B24A;
+    --good:#6CC596; --good-soft:#18332A; --bad:#EE8A84; --bad-soft:#3A2020;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ground:#121816; --panel:#1B2320; --ink:#E6ECE9; --muted:#9AA8A2; --line:#2F3A36;
+  --accent:#7FA8E0; --accent-ink:#0E1512; --accent-soft:#223249;
+  --closed:#26302C; --closed-ink:#C9D3CE; --warn:#E8B24A;
+  --good:#6CC596; --good-soft:#18332A; --bad:#EE8A84; --bad-soft:#3A2020;
+}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.55 var(--body);margin:0;overflow-x:clip}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:16px;padding-block:24px 56px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.5vw,40px);font-weight:700}
+h2{font-size:24px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.eyebrow{font:600 13px/1.2 var(--body);color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}
+.muted{color:var(--muted)}
+.measure{max-width:65ch}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 18px;font-weight:700;min-height:44px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{font-weight:700;font-size:14px}
+input[type=text],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:44px}
+textarea{min-height:72px;resize:vertical}
+.field{display:flex;flex-direction:column;gap:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.note{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.step b{display:block;font-family:var(--display);font-size:17px;margin-bottom:4px}
+</style>
+<section id="intro" class="stack">
+  <p class="eyebrow">Research prototype · expert tutor decision study</p>
+  <h1>Tutor Cue Boxes</h1>
+  <p class="measure">You will see three moments where an A-level physics student is stuck online. The task, the student’s help request and the concept being assessed are shown at the start. Everything else an online tutor could see or ask for is hidden in eight boxes.</p>
+  <div class="steps">
+    <div class="step"><b>1 · Open boxes</b>Open as many as you need, in the order you would naturally check them. There is no limit.</div>
+    <div class="step"><b>2 · Note your hunch</b>Optional. Whenever you have a first idea of the problem, or change your mind, note it.</div>
+    <div class="step"><b>3 · Decide</b>Give a diagnosis, your confidence, a guidance strategy and its intention.</div>
+    <div class="step"><b>4 · Rate the boxes</b>Say how much each box you opened helped.</div>
+  </div>
+  <p class="measure muted">There are no trick questions. We are interested in how you think, not in a right answer.</p>
+  <div class="panel grid2">
+    <div class="field"><label for="pid">Participant code</label><input id="pid" type="text" value="T-demo" autocomplete="off"></div>
+    <div class="field"><label for="sess">Session</label>
+      <select id="sess"><option value="1" selected>Session 1</option><option value="2">Session 2</option></select></div>
+    <div class="field"><label for="form">Case form</label>
+      <select id="form"><option value="A" selected>Form A</option><option value="B">Form B</option></select></div>
+  </div>
+  <div class="row"><button class="btn" id="startBtn" type="button">Start case 1</button><span class="note">About 10 minutes · three sample cases for piloting</span></div>
+</section>
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.meters{display:flex;gap:22px;font-variant-numeric:tabular-nums}
+.meter b{display:block;font:600 22px/1.2 var(--mono)}
+.meter span{font-size:13px;color:var(--muted)}
+.given{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.card.req{background:var(--accent-soft);border-color:transparent}
+.card.req strong{font-family:var(--display);font-size:20px;line-height:1.25}
+.math{font-family:var(--mono);font-size:14px;background:var(--ground);padding:1px 5px;border-radius:4px}
+.trail{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:30px;font-size:13px}
+.trail .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.trail .chip.hunch{border-color:var(--warn);border-style:dashed}
+.trail .arrow{color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.board{grid-template-columns:1fr}}
+.box{position:relative;text-align:left;border-radius:10px;border:1.5px solid var(--line);min-height:128px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;color:var(--ink);overflow-wrap:anywhere}
+.box.closed{background:var(--closed);color:var(--closed-ink);border-style:dashed;justify-content:center;align-items:flex-start}
+.box.closed:hover{border-color:var(--accent);border-style:solid}
+.box.closed .lbl{font-family:var(--display);font-size:18px;font-weight:700}
+.box.closed .hint{font-size:13px;opacity:.85}
+.box .src{font-size:12px;color:var(--muted)}
+.box.open{background:var(--panel);border-color:var(--accent)}
+.box.open .lbl{font-weight:700;font-size:14px;color:var(--accent);padding-right:28px}
+.box .order{position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 12px/24px var(--mono);text-align:center}
+.box .content{font-size:15px}
+.work{font-family:var(--mono);font-size:13.5px;white-space:pre-line;background:var(--ground);border-radius:6px;padding:8px 10px;display:block}
+@media (prefers-reduced-motion:no-preference){
+  .box.open{animation:reveal .28s ease-out}
+  @keyframes reveal{from{transform:rotateX(70deg);opacity:.2}to{transform:none;opacity:1}}
+}
+.hunchbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.hunchbar .field{flex:1 1 280px}
+</style>
+<section id="trial" class="stack" hidden>
+  <div class="top">
+    <div class="stack" style="gap:6px">
+      <p class="eyebrow" id="caseLabel">Case 1 of 3</p>
+      <h2 id="caseTitle"></h2>
+    </div>
+    <div class="meters">
+      <div class="meter"><b id="openCount">0 of 8</b><span>Boxes opened</span></div>
+      <div class="meter"><b id="clock">0:00</b><span>Time on case</span></div>
+    </div>
+  </div>
+  <div class="given">
+    <div class="card req"><span class="eyebrow">Help request</span><strong id="promptText"></strong></div>
+    <div class="card"><span class="eyebrow">Task on screen</span><span id="taskText"></span></div>
+    <div class="card"><span class="eyebrow">Concept being assessed</span><span id="conceptText"></span></div>
+  </div>
+  <div class="panel hunchbar">
+    <div class="field"><label for="hunch">Your current hunch (optional, change it any time)</label>
+      <select id="hunch"></select></div>
+    <span class="note" id="hunchNote">Not noted yet.</span>
+  </div>
+  <div class="stack" style="gap:6px">
+    <p class="eyebrow">Your path so far</p>
+    <div class="trail" id="trail"></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="row"><button class="btn" id="decideBtn" type="button" disabled>I’m ready to decide</button><span class="note" id="decideNote">Open at least one box first.</span></div>
+</section>
+
+<style>
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--ground);font-weight:400;font-size:15px;cursor:pointer;min-height:44px}
+.opt input{margin-top:4px}
+.opt small{display:block;color:var(--muted);font-size:13px}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale label{flex:1;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--ground);cursor:pointer;font-weight:400;font-size:14px;text-align:center;position:relative}
+.scale input{position:absolute;opacity:0;pointer-events:none}
+.scale label:has(input:checked){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.scale label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.rate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px 16px;align-items:center}
+@media (max-width:600px){.rate{grid-template-columns:1fr}}
+.rate .name{font-weight:700}
+</style>
+<section id="decision" class="stack" hidden>
+  <p class="eyebrow" id="decLabel">Case 1 · your decision</p>
+  <h2>What is going on, and what would you do?</h2>
+  <p class="note">The boxes you opened, in order:</p>
+  <div class="trail" id="decTrail"></div>
+  <div class="panel stack">
+    <h3>1. What is the student’s main problem?</h3>
+    <div class="opts" id="diagOpts"></div>
+    <div class="field" id="diagOtherWrap" hidden><label for="diagOther">Describe the problem</label><input id="diagOther" type="text"></div>
+  </div>
+  <div class="panel stack">
+    <h3>2. How confident are you in that diagnosis?</h3>
+    <div class="scale" id="confScale"></div>
+    <div class="row note" style="justify-content:space-between"><span>1 · a guess</span><span>5 · certain</span></div>
+  </div>
+  <div class="panel stack">
+    <h3>3. What would you do next?</h3>
+    <div class="field"><label for="strat">Guidance strategy</label><select id="strat"></select></div>
+    <div class="field"><label for="intent">What is it meant to achieve?</label><select id="intent"></select></div>
+    <div class="field"><label for="why">Why? Which information mattered most? (optional)</label><textarea id="why"></textarea></div>
+  </div>
+  <div class="panel stack">
+    <h3>4. How much did each box you opened help?</h3>
+    <p class="note">0 · not at all &nbsp; 1 · somewhat &nbsp; 2 · decisive</p>
+    <div class="rate" id="rateList"></div>
+  </div>
+  <div class="row"><button class="btn" id="submitBtn" type="button" disabled>Submit and continue</button><span class="note" id="submitNote"></span></div>
+</section>
+
+<style>
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;font-weight:700;color:var(--muted)}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.bar{height:10px;border-radius:5px;background:var(--accent);min-width:2px}
+.bartrack{background:var(--ground);border-radius:5px;width:100%;max-width:220px}
+.code{font-family:var(--mono);font-size:13px;min-height:200px}
+</style>
+<section id="results" class="stack" hidden>
+  <p class="eyebrow">Session complete</p>
+  <h1>Your decision paths</h1>
+  <p class="measure muted">In the study this page is hidden from tutors and the log is saved for analysis. It is shown here so you can check what the prototype records.</p>
+  <div class="panel stack">
+    <h3>Case by case</h3>
+    <div class="tablewrap"><table id="caseTable"></table></div>
+    <p class="note">Consensus and panel box scores in these sample cases are invented for piloting. In the study they come from the three-member expert panel, who see every box. Diagnostic search ratio is the share of opened boxes the panel rated diagnostic (mean score of at least 1).</p>
+  </div>
+  <div class="panel stack">
+    <h3>Which boxes you prioritised</h3>
+    <div class="tablewrap"><table id="boxTable"></table></div>
+    <p class="note">Mean position counts 1 for the first box opened. Box positions were shuffled every case, so this reflects your choices, not the layout.</p>
+  </div>
+  <div class="panel stack">
+    <h3>Raw log</h3>
+    <div class="row">
+      <button class="btn ghost" id="fmtJson" type="button">JSON</button>
+      <button class="btn ghost" id="fmtCsv" type="button">CSV (one row per box opened)</button>
+      <button class="btn" id="copyBtn" type="button">Copy</button>
+      <span class="note" id="copyNote"></span>
+    </div>
+    <textarea id="logOut" class="code" readonly></textarea>
+  </div>
+  <div class="row"><button class="btn ghost" id="restartBtn" type="button">Start a new session</button></div>
+</section>
+</div>
+
+<script>
+{
+const BOXES = [
+  {id:"answers",  label:"Answers submitted",        hint:"Each answer, time and correctness", src:"Logged"},
+  {id:"attempts", label:"Attempts and time",        hint:"Tries, time on question, pauses",   src:"Logged"},
+  {id:"hints",    label:"Hints and resources used", hint:"Hints, concept pages, videos",       src:"Logged"},
+  {id:"history",  label:"Related past questions",   hint:"Earlier results on this skill",      src:"Logged"},
+  {id:"context",  label:"Assignment context",       hint:"Who set it, due date, time of day",  src:"Logged"},
+  {id:"message",  label:"Latest message",           hint:"What the student just wrote",        src:"Student-written"},
+  {id:"working",  label:"Working",                  hint:"Steps typed or uploaded",            src:"Student-written"},
+  {id:"selfrep",  label:"Student’s self-report",    hint:"What went wrong, help wanted, confidence", src:"Self-report"}
+];
+const DIAG = [
+  {id:"D1", text:"Procedural slip", sub:"incl. units and prefixes"},
+  {id:"D2", text:"Conceptual misconception", sub:"a wrong belief about the physics"},
+  {id:"D3", text:"Wrong principle or strategy", sub:"correct beliefs, wrong method chosen"},
+  {id:"D4", text:"Representation error", sub:"misreading a graph or diagram"},
+  {id:"D5", text:"Maths skill gap", sub:"rearranging, logs, trigonometry"},
+  {id:"D6", text:"Affective block", sub:"distress stops the student working"},
+  {id:"D7", text:"Gaming or answer-seeking", sub:"rapid guesses, “just tell me”"},
+  {id:"D8", text:"Correct but unsure", sub:"right answer, low confidence"},
+  {id:"other", text:"Something else", sub:"describe it below"}
+];
+const STRAT = [
+  ["diagnostic_question","Ask a diagnostic question"],
+  ["explain_reasoning","Ask the student to explain their reasoning"],
+  ["point_out_error","Point out where the error is"],
+  ["targeted_hint","Give a targeted hint"],
+  ["worked_substep","Show a worked sub-step or similar example"],
+  ["reteach","Reteach the concept"],
+  ["affirm_explain","Affirm and ask them to explain why it works"],
+  ["withhold_one_step","Withhold the answer and ask for one step"],
+  ["address_feelings","Address feelings or confidence first"],
+  ["give_answer","Give the answer with an explanation"],
+  ["no_help","Let the student continue without help"]
+];
+const INTENT = [
+  ["correct_mistake","Correct the mistake"],
+  ["clarify_misunderstanding","Clarify a misunderstanding"],
+  ["elaborate","Get the student to elaborate"],
+  ["support_thinking","Support the student’s own thinking"],
+  ["build_confidence","Signal it is solved; build confidence"],
+  ["calm_motivate","Calm or motivate the student"],
+  ["other","Something else (say why below)"]
+];
+const CASES = [
+  {
+    id:"P07", pair:"07", topic:"Thermal physics: ideal gases",
+    prompt:"“I keep getting this wrong, can someone help?”",
+    task:`0.50 mol of an ideal gas is held in a 0.012 m³ cylinder at 27 °C. Calculate the pressure of the gas.`,
+    concept:`Ideal gas equation <span class="math">pV = nRT</span>, with T in kelvin.`,
+    box:{
+      answers:`9.3 × 10³ Pa on all three attempts, each marked incorrect.`,
+      attempts:`3 attempts, 7 minutes on this question. A 2-minute pause before attempt 3.`,
+      hints:`Opened the “Ideal gas equation” concept page after attempt 2.`,
+      history:`4 of 5 earlier gas-law questions correct. In all of them the temperature was given in kelvin.`,
+      context:`Teacher-set homework, due 9 am tomorrow. Working at 10:40 pm.`,
+      message:`“why is it wrong again”`,
+      working:`<span class="work">pV = nRT
+p = (0.50 × 8.31 × 27) / 0.012
+p = 9349 Pa</span>`,
+      selfrep:`<b>What went wrong:</b> “I don’t understand gas laws at all.”<br><b>Help wanted:</b> “Can you explain them from the start?”<br><b>Confidence:</b> 1 of 5`
+    },
+    sample:{consensus:"D1", self_report:"inaccurate", panel_diag:{answers:1.7,attempts:0.3,hints:0.3,history:1.7,context:0,message:0.3,working:2,selfrep:0.3}}
+  },
+  {
+    id:"P01", pair:"01", topic:"Mechanics: forces",
+    prompt:"“Can you check my answer?”",
+    task:`A lift of mass 800 kg moves upwards at a constant velocity of 2.0 m/s. Calculate the tension in the cable. (g = 9.81 N/kg)`,
+    concept:`Newton’s first law: at constant velocity the resultant force is zero, so <span class="math">T = mg</span>.`,
+    box:{
+      answers:`9448 N (attempt 1) and 9.4 × 10³ N (attempt 2), both marked incorrect.`,
+      attempts:`2 attempts, 4 minutes on this question.`,
+      hints:`None used.`,
+      history:`2 of 4 earlier Newton’s-law questions correct. Both errors were on objects moving at constant speed.`,
+      context:`Self-chosen practice, revising for a mock exam in two weeks.`,
+      message:`“I think it’s 9.4 kN but it says wrong”`,
+      working:`<span class="work">moving up so T > W
+T = mg + mv
+T = 800 × 9.81 + 800 × 2.0 = 9448 N</span>`,
+      selfrep:`<b>What went wrong:</b> “Maybe I got the forces wrong, or the calculation.”<br><b>Help wanted:</b> “Can you check my numbers?”<br><b>Confidence:</b> 3 of 5`
+    },
+    sample:{consensus:"D2", self_report:"partly accurate", panel_diag:{answers:0.7,attempts:0,hints:0,history:1.3,context:0,message:0.3,working:2,selfrep:0.7}}
+  },
+  {
+    id:"P04", pair:"04", topic:"Electricity: circuits",
+    prompt:"“Can you look at this one?”",
+    task:`Two 6.0 Ω resistors in parallel are connected in series with a 3.0 Ω resistor across a 12 V battery of negligible internal resistance. Calculate the current from the battery.`,
+    concept:`Combining resistors in series and parallel; <span class="math">V = IR</span> for the whole circuit.`,
+    box:{
+      answers:`2.0 A on the first attempt, marked correct.`,
+      attempts:`1 attempt, 3 minutes. Then stayed on the question for another 2 minutes without moving on.`,
+      hints:`Opened a worked example on parallel resistors before answering.`,
+      history:`3 of 5 earlier circuit questions correct. Both errors came from adding parallel resistances directly.`,
+      context:`In-class practice, last 10 minutes of the lesson.`,
+      message:`“is this right?? i’m never sure with parallel”`,
+      working:`<span class="work">parallel: 1/R = 1/6 + 1/6 → R = 3 Ω
+total = 3 + 3 = 6 Ω
+I = 12 / 6 = 2 A</span>`,
+      selfrep:`<b>What went wrong:</b> “I probably did the parallel bit wrong again.”<br><b>Help wanted:</b> “Can you go through it with me?”<br><b>Confidence:</b> 2 of 5`
+    },
+    sample:{consensus:"D8", self_report:"inaccurate", panel_diag:{answers:2,attempts:0.7,hints:0.3,history:0.7,context:0,message:1,working:1.7,selfrep:1}}
+  }
+];
+
+const $ = s => document.querySelector(s);
+const hot = window.claude?.hot;
+let S = {view:"intro", participant:"", session:"1", form:"A", caseIdx:0, trials:[], cur:null, fmt:"json"};
+let t0 = 0, timer = null;
+
+const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmtTime = ms => {const s=Math.round(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+const boxOf = id => BOXES.find(b=>b.id===id);
+const diagText = id => (DIAG.find(d=>d.id===id)||{text:"—"}).text;
+const esc = s => String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const now = () => Math.round(performance.now()-t0);
+const curCase = () => CASES[S.caseIdx];
+
+function show(v){S.view=v;["intro","trial","decision","results"].forEach(s=>$("#"+s).hidden=(s!==v));}
+
+function startTimer(){
+  clearInterval(timer);
+  $("#clock").textContent=fmtTime(now());
+  timer=setInterval(()=>{$("#clock").textContent=fmtTime(now());},500);
+}
+
+$("#startBtn").addEventListener("click",()=>{
+  S.participant=$("#pid").value.trim()||"anonymous";
+  S.session=$("#sess").value; S.form=$("#form").value;
+  S.caseIdx=0; S.trials=[];
+  startCase(); window.scrollTo({top:0});
+});
+
+function startCase(){
+  const c=curCase();
+  t0=performance.now();
+  S.cur={case_id:c.id, layout:shuffle(BOXES.map(b=>b.id)), opens:[], hunches:[], rereads:0, started_at:new Date().toISOString(), elapsed:0,
+         dec:{diag:"",other:"",conf:"",strat:"",intent:"",why:"",ratings:{}}};
+  renderTrial(); show("trial");
+}
+
+function renderTrial(){
+  const c=curCase();
+  $("#caseLabel").textContent=`Case ${S.caseIdx+1} of ${CASES.length} · ${c.topic}`;
+  $("#caseTitle").textContent=`Student stuck on ${c.topic.split(": ")[1]}`;
+  $("#promptText").textContent=c.prompt;
+  $("#taskText").innerHTML=c.task;
+  $("#conceptText").innerHTML=c.concept;
+  $("#hunch").innerHTML=`<option value="">No hunch yet</option>`+DIAG.map(d=>`<option value="${d.id}">${d.text}</option>`).join("");
+  const last=S.cur.hunches[S.cur.hunches.length-1];
+  $("#hunch").value=last?last.diagnosis:"";
+  renderHunchNote(); renderBoard(); renderMeters(); renderTrail("#trail"); startTimer();
+}
+
+function renderBoard(){
+  const c=curCase(), cur=S.cur;
+  $("#board").innerHTML=cur.layout.map(id=>{
+    const b=boxOf(id), k=cur.opens.findIndex(o=>o.box===id);
+    return k>=0
+      ? `<div class="box open" data-open="${id}"><span class="order">${k+1}</span><span class="lbl">${b.label}</span><div class="content">${c.box[id]}</div></div>`
+      : `<button type="button" class="box closed" data-box="${id}" aria-label="Open box: ${b.label}"><span class="lbl">${b.label}</span><span class="hint">${b.hint}</span><span class="src">${b.src}</span></button>`;
+  }).join("");
+}
+
+$("#board").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-box]");
+  if(btn){openBox(btn.dataset.box);return;}
+  if(e.target.closest("[data-open]")) S.cur.rereads++;
+});
+
+function openBox(id){
+  const cur=S.cur;
+  if(cur.opens.some(o=>o.box===id))return;
+  const t=now(), prev=cur.opens.length?cur.opens[cur.opens.length-1].t_ms:0;
+  cur.opens.push({box:id, order:cur.opens.length+1, t_ms:t, gap_ms:t-prev, grid_pos:cur.layout.indexOf(id)});
+  renderBoard(); renderMeters(); renderTrail("#trail");
+}
+
+function renderMeters(){
+  const n=S.cur.opens.length;
+  $("#openCount").textContent=`${n} of ${BOXES.length}`;
+  $("#decideBtn").disabled=n===0;
+  $("#decideNote").textContent=n===0?"Open at least one box first.":(n===BOXES.length?"All boxes are open.":"Stop whenever you have enough information.");
+}
+
+function renderTrail(sel){
+  const cur=S.cur;
+  const ev=cur.opens.map(o=>({t:o.t_ms,html:`<span class="chip">${o.order} · ${boxOf(o.box).label}</span>`}))
+    .concat(cur.hunches.map(h=>({t:h.t_ms,html:`<span class="chip hunch">Hunch: ${h.diagnosis?diagText(h.diagnosis):"cleared"}</span>`})))
+    .sort((a,b)=>a.t-b.t);
+  $(sel).innerHTML=ev.length?ev.map((x,i)=>(i?'<span class="arrow">→</span>':'')+x.html).join(""):'<span class="muted">No boxes opened yet</span>';
+}
+
+$("#hunch").addEventListener("change",e=>{
+  const cur=S.cur;
+  cur.hunches.push({diagnosis:e.target.value, t_ms:now(), after_n_opened:cur.opens.length, boxes_open:cur.opens.map(o=>o.box)});
+  renderHunchNote(); renderTrail("#trail");
+});
+function renderHunchNote(){
+  const h=S.cur.hunches;
+  $("#hunchNote").textContent=h.length?`Noted ${h.length} time${h.length>1?"s":""}, last after ${h[h.length-1].after_n_opened} box${h[h.length-1].after_n_opened===1?"":"es"}.`:"Not noted yet.";
+}
+
+$("#decideBtn").addEventListener("click",()=>{
+  S.cur.decide_ms=now();
+  clearInterval(timer);
+  renderDecision(); show("decision"); window.scrollTo({top:0});
+});
+
+function renderDecision(){
+  const cur=S.cur, d=cur.dec;
+  $("#decLabel").textContent=`Case ${S.caseIdx+1} · your decision`;
+  renderTrail("#decTrail");
+  $("#diagOpts").innerHTML=DIAG.map(x=>`<label class="opt"><input type="radio" name="diag" value="${x.id}"${d.diag===x.id?" checked":""}><span>${x.text}<small>${x.sub}</small></span></label>`).join("");
+  $("#diagOther").value=d.other; $("#diagOtherWrap").hidden=d.diag!=="other";
+  $("#confScale").innerHTML=[1,2,3,4,5].map(v=>`<label><input type="radio" name="conf" value="${v}"${String(d.conf)===String(v)?" checked":""}>${v}</label>`).join("");
+  $("#strat").innerHTML=`<option value="">Choose one…</option>`+STRAT.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  $("#intent").innerHTML=`<option value="">Choose one…</option>`+INTENT.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  $("#strat").value=d.strat; $("#intent").value=d.intent; $("#why").value=d.why;
+  $("#rateList").innerHTML=cur.opens.map(o=>`<span class="name">${o.order} · ${boxOf(o.box).label}</span><div class="scale" role="radiogroup" aria-label="${boxOf(o.box).label}">${[0,1,2].map(v=>`<label><input type="radio" name="r_${o.box}" value="${v}"${String(d.ratings[o.box])===String(v)?" checked":""}>${["0 · not at all","1 · somewhat","2 · decisive"][v]}</label>`).join("")}</div>`).join("");
+  validate();
+}
+
+$("#decision").addEventListener("change",e=>{
+  const d=S.cur.dec, t=e.target;
+  if(t.name==="diag"){d.diag=t.value;$("#diagOtherWrap").hidden=t.value!=="other";}
+  else if(t.name==="conf") d.conf=+t.value;
+  else if(t.name&&t.name.startsWith("r_")) d.ratings[t.name.slice(2)]=+t.value;
+  else if(t.id==="strat") d.strat=t.value;
+  else if(t.id==="intent") d.intent=t.value;
+  validate();
+});
+$("#decision").addEventListener("input",e=>{
+  const d=S.cur.dec;
+  if(e.target.id==="why") d.why=e.target.value;
+  if(e.target.id==="diagOther") d.other=e.target.value;
+});
+
+function validate(){
+  const d=S.cur.dec, missing=[];
+  if(!d.diag) missing.push("a diagnosis");
+  if(!d.conf) missing.push("a confidence level");
+  if(!d.strat) missing.push("a guidance strategy");
+  if(!d.intent) missing.push("an intention");
+  if(S.cur.opens.some(o=>d.ratings[o.box]===undefined)) missing.push("a rating for every box you opened");
+  $("#submitBtn").disabled=missing.length>0;
+  $("#submitNote").textContent=missing.length?"Still needed: "+missing.join(", ")+".":"You can’t change this case after submitting.";
+}
+
+$("#submitBtn").addEventListener("click",()=>{
+  const cur=S.cur, c=curCase(), d=cur.dec;
+  const first=cur.hunches.find(h=>h.diagnosis);
+  const changes=cur.hunches.filter(h=>h.diagnosis).reduce((a,h)=>{if(a.last&&a.last!==h.diagnosis)a.n++;a.last=h.diagnosis;return a;},{n:0,last:null}).n;
+  const opened=cur.opens.map(o=>o.box);
+  const diagBoxes=opened.filter(b=>c.sample.panel_diag[b]>=1);
+  const srPos=cur.opens.find(o=>o.box==="selfrep");
+  S.trials.push({
+    participant:S.participant, session:+S.session, form:S.form, case_id:c.id, pair:c.pair, topic:c.topic,
+    started_at:cur.started_at, board_layout:cur.layout,
+    opens:cur.opens.map(o=>({...o, helpfulness:d.ratings[o.box]})), n_opened:opened.length, rereads:cur.rereads,
+    hunches:cur.hunches, first_hypothesis:first?first.diagnosis:"", first_hypothesis_after_n:first?first.after_n_opened:null, hypothesis_changes:changes,
+    search_ms:cur.decide_ms, total_ms:cur.decide_ms+Math.round(performance.now()-t0-cur.decide_ms),
+    diagnosis:d.diag, diagnosis_other:d.diag==="other"?d.other.trim():"", confidence:d.conf,
+    guidance_strategy:d.strat, intention:d.intent, rationale:d.why.trim(),
+    self_report_position:srPos?srPos.order:null,
+    sample_consensus:c.sample.consensus, matches_consensus:d.diag===c.sample.consensus,
+    sample_self_report_accuracy:c.sample.self_report,
+    diagnostic_search_ratio:opened.length?+(diagBoxes.length/opened.length).toFixed(2):null
+  });
+  S.caseIdx++;
+  window.scrollTo({top:0});
+  if(S.caseIdx<CASES.length) startCase(); else {S.cur=null; renderResults(); show("results");}
+});
+
+function renderResults(){
+  const T=S.trials, optText=(list,v)=>(list.find(x=>x[0]===v)||["","—"])[1];
+  $("#caseTable").innerHTML=`<thead><tr><th>Case</th><th>Path</th><th>Opened</th><th>Search time</th><th>First hunch</th><th>Diagnosis</th><th>Sample consensus</th><th>Conf.</th><th>Strategy</th><th>Diagnostic search ratio</th></tr></thead><tbody>`+
+    T.map(t=>`<tr><td>${t.case_id}</td><td>${t.opens.map(o=>boxOf(o.box).label).join(" → ")}</td><td>${t.n_opened} of 8</td><td>${fmtTime(t.search_ms)}</td>
+      <td>${t.first_hypothesis?esc(diagText(t.first_hypothesis))+` <span class="note">after ${t.first_hypothesis_after_n}</span>`:"—"}</td>
+      <td>${esc(t.diagnosis==="other"?("Other: "+(t.diagnosis_other||"—")):diagText(t.diagnosis))}</td>
+      <td><span class="tag ${t.matches_consensus?"good":"bad"}">${t.matches_consensus?"Match":"Differs"}</span> <span class="note">${t.sample_consensus}</span></td>
+      <td>${t.confidence}</td><td>${esc(optText(STRAT,t.guidance_strategy))}</td><td>${t.diagnostic_search_ratio??"—"}</td></tr>`).join("")+`</tbody>`;
+  const stats=BOXES.map(b=>{
+    const hits=T.map(t=>t.opens.find(o=>o.box===b.id)).filter(Boolean);
+    const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+    return {label:b.label, n:hits.length, pos:mean(hits.map(o=>o.order)), help:mean(hits.map(o=>o.helpfulness)),
+      first:T.filter(t=>t.opens[0]&&t.opens[0].box===b.id).length};
+  }).sort((a,b)=>b.n-a.n||(a.pos??99)-(b.pos??99));
+  $("#boxTable").innerHTML=`<thead><tr><th>Box</th><th>Opened in</th><th></th><th>Mean position</th><th>Opened first</th><th>Mean help (0–2)</th></tr></thead><tbody>`+
+    stats.map(s=>`<tr><td>${s.label}</td><td>${s.n} of ${T.length}</td><td style="width:30%"><div class="bartrack"><div class="bar" style="width:${(s.n/T.length)*100}%"></div></div></td><td>${s.pos?s.pos.toFixed(1):"—"}</td><td>${s.first}</td><td>${s.help!=null?s.help.toFixed(1):"—"}</td></tr>`).join("")+`</tbody>`;
+  renderLog();
+}
+
+function toCsv(){
+  const head=["participant","session","form","case_id","pair","order","box","t_ms","gap_ms","grid_pos","helpfulness","n_opened","search_ms","first_hypothesis","first_hypothesis_after_n","hypothesis_changes","diagnosis","confidence","guidance_strategy","intention","self_report_position","matches_consensus","diagnostic_search_ratio"];
+  const rows=[head.join(",")];
+  S.trials.forEach(t=>t.opens.forEach(o=>rows.push([t.participant,t.session,t.form,t.case_id,t.pair,o.order,o.box,o.t_ms,o.gap_ms,o.grid_pos,o.helpfulness,t.n_opened,t.search_ms,t.first_hypothesis,t.first_hypothesis_after_n,t.hypothesis_changes,t.diagnosis,t.confidence,t.guidance_strategy,t.intention,t.self_report_position,t.matches_consensus,t.diagnostic_search_ratio].map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","))));
+  return rows.join("\n");
+}
+function renderLog(){
+  $("#logOut").value=S.fmt==="json"?JSON.stringify(S.trials,null,2):toCsv();
+  $("#fmtJson").className="btn"+(S.fmt==="json"?"":" ghost");
+  $("#fmtCsv").className="btn"+(S.fmt==="csv"?"":" ghost");
+  $("#copyNote").textContent="";
+}
+$("#fmtJson").addEventListener("click",()=>{S.fmt="json";renderLog();});
+$("#fmtCsv").addEventListener("click",()=>{S.fmt="csv";renderLog();});
+$("#copyBtn").addEventListener("click",()=>{
+  const ta=$("#logOut");
+  navigator.clipboard.writeText(ta.value).then(()=>{$("#copyNote").textContent="Copied.";})
+    .catch(()=>{ta.focus();ta.select();$("#copyNote").textContent="Text selected. Press Ctrl+C or ⌘C to copy.";});
+});
+$("#restartBtn").addEventListener("click",()=>{S.view="intro";show("intro");window.scrollTo({top:0});});
+for(const id of ["pid","sess","form"]) $("#"+id).addEventListener("change",()=>{S[id==="pid"?"participant":id==="sess"?"session":"form"]=$("#"+id).value;});
+
+hot?.snapshot(()=>{ if(S.cur) S.cur.elapsed=(S.view==="trial")?now():S.cur.elapsed; return JSON.parse(JSON.stringify(S)); });
+
+function start(data){
+  if(data && data.view){
+    S=Object.assign(S,data);
+    $("#pid").value=S.participant||"T-demo"; $("#sess").value=S.session||"1"; $("#form").value=S.form||"A";
+    if(S.view==="trial"&&S.cur){t0=performance.now()-(S.cur.elapsed||0);renderTrial();}
+    else if(S.view==="decision"&&S.cur){t0=performance.now()-(S.cur.decide_ms||0);renderDecision();}
+    else if(S.view==="results"){renderResults();}
+    show(S.view);
+  } else show("intro");
+}
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>
+
+</body></html>
